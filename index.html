@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VITALITY PRO | Comprehensive Health Suite</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --bg-main: #f8fafc;
+            --sidebar-bg: #1e293b;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+        body { background: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
+
+        /* Sidebar Navigation */
+        aside {
+            width: 280px;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-bottom: 3rem; display: flex; align-items: center; gap: 10px; }
+
+        .nav-link {
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+        }
+
+        .nav-link:hover { background: rgba(255,255,255,0.05); color: white; }
+        .nav-link.active { background: var(--accent); color: white; }
+
+        /* Main Workspace */
+        main { flex: 1; margin-left: 280px; padding: 3rem; max-width: 1400px; }
+
+        .header-top { margin-bottom: 2rem; }
+        .header-top h1 { font-size: 2rem; color: var(--sidebar-bg); }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            grid-column: span 4;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card-lg { grid-column: span 8; }
+        .card-full { grid-column: span 12; }
+
+        h2 { font-size: 1.1rem; margin-bottom: 1.5rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Input Styles */
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 500; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            transition: var(--transition);
+        }
+        input:focus { border-color: var(--accent); ring: 2px var(--accent); }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+        button:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+        /* Result Display */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .status-good { background: #d1fae5; color: #065f46; }
+
+        /* Animation */
+        .view { display: none; animation: fadeIn 0.4s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Water Animation */
+        .water-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid #e2e8f0;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: #3b82f6;
+            transition: height 0.5s ease;
+        }
+
+        @media (max-width: 1024px) {
+            aside { width: 80px; padding: 1rem; }
+            .nav-link span, .logo span { display: none; }
+            main { margin-left: 80px; }
+            .card { grid-column: span 12; }
+        }
+    </style>
+</head>
+<body>
+
+<aside>
+    <div class="logo">
+        <i data-lucide="activity"></i>
+        <span>VITALITY PRO</span>
+    </div>
+    <div class="nav-link active" onclick="switchTab('dash', this)">
+        <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+    </div>
+    <div class="nav-link" onclick="switchTab('nutrition', this)">
+        <i data-lucide="utensils"></i><span>Nutrition Lab</span>
+    </div>
+    <div class="nav-link" onclick="switchTab('fitness', this)">
+        <i data-lucide="dumbbell"></i><span>Fitness Engine</span>
+    </div>
+</aside>
+
+<main>
+    <div class="header-top">
+        <h1 id="view-title">Health Overview</h1>
+        <p id="today-date" style="color: var(--text-muted)"></p>
+    </div>
+
+    <div id="dash" class="view active">
+        <div class="dashboard-grid">
+            <div class="card card-lg">
+                <h2>Biometric Analysis</h2>
+                <canvas id="healthChart" height="150"></canvas>
+            </div>
+            <div class="card">
+                <h2>Hydration Flow</h2>
+                <div class="water-circle">
+                    <div id="water-fill" class="water-fill" style="height: 0%"></div>
+                    <span id="water-text" style="position: relative; font-weight: 800; font-size: 1.2rem;">0%</span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="trackWater(250)">+ 250ml</button>
+                    <button onclick="resetWater()" style="background: #ef4444;">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="nutrition" class="view">
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>BMI & Calorie Logic</h2>
+                <div class="form-group">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="w-input" placeholder="e.g. 75">
+                </div>
+                <div class="form-group">
+                    <label>Height (cm)</label>
+                    <input type="number" id="h-input" placeholder="e.g. 180">
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="a-input" placeholder="e.g. 28">
+                </div>
+                <button onclick="runBioAnalysis()">Calculate Bio-Stats</button>
+            </div>
+            <div class="card card-lg">
+                <h2>Results & Recommendations</h2>
+                <div id="nutri-output" style="line-height: 1.6;">
+                    <p style="color: var(--text-muted)">Perform analysis to generate data...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="fitness" class="view">
+        <div class="card card-full">
+            <h2>AI-Powered Workout Generator</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <select id="focus-area">
+                    <option value="fullbody">Full Body Hypertrophy</option>
+                    <option value="cardio">Endurance & HIIT</option>
+                    <option value="flex">Mobility & Yoga</option>
+                </select>
+                <button onclick="generateWorkout()" style="margin: 0;">Generate Session</button>
+            </div>
+            <div id="workout-box" style="margin-top: 2rem;"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Initialize Icons
+    lucide.createIcons();
+
+    // Date Update
+    document.getElementById('today-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    // Navigation System
+    function switchTab(viewId, el) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+        
+        document.getElementById(viewId).classList.add('active');
+        el.classList.add('active');
+        
+        const titles = { dash: "Health Overview", nutrition: "Nutrition Lab", fitness: "Fitness Engine" };
+        document.getElementById('view-title').innerText = titles[viewId];
+    }
+
+    // Chart Logic
+    const ctx = document.getElementById('healthChart').getContext('2d');
+    let myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Activity Level',
+                data: [65, 59, 80, 81, 56, 55, 40],
+                borderColor: '#10b981',
+                tension: 0.4,
+                fill: true,
+                backgroundColor: 'rgba(16, 185, 129, 0.1)'
+            }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Hydration System
+    let waterCurrent = 0;
+    const waterGoal = 2500;
+    function trackWater(ml) {
+        waterCurrent += ml;
+        const pct = Math.min((waterCurrent / waterGoal) * 100, 100);
+        document.getElementById('water-fill').style.height = pct + '%';
+        document.getElementById('water-text').innerText = Math.round(pct) + '%';
+    }
+    function resetWater() {
+        waterCurrent = 0;
+        trackWater(0);
+    }
+
+    // Biometric Logic (Error-Proofed)
+    function runBioAnalysis() {
+        const w = parseFloat(document.getElementById('w-input').value);
+        const h = parseFloat(document.getElementById('h-input').value) / 100;
+        const a = parseInt(document.getElementById('a-input').value);
+
+        if (!w || !h || !a) {
+            alert("Please provide valid biometric data.");
+            return;
+        }
+
+        const bmi = (w / (h * h)).toFixed(1);
+        const bmr = Math.round(88.36 + (13.4 * w) + (4.8 * (h * 100)) - (5.7 * a));
+        
+        let cat = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal" : "Overweight";
+        
+        document.getElementById('nutri-output').innerHTML = `
+            <div style="padding: 1rem; background: var(--bg-main); border-radius: 12px;">
+                <h3 style="margin-bottom: 0.5rem;">Report Summary</h3>
+                <p><b>BMI Index:</b> ${bmi} <span class="badge status-good">${cat}</span></p>
+                <p><b>Basal Metabolic Rate:</b> ${bmr} kcal/day</p>
+                <p><b>Target Water:</b> 2.8 Liters</p>
+                <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #ddd;">
+                <p><b>Recommended Macros:</b></p>
+                <ul>
+                    <li>Protein: ${Math.round(w * 1.6)}g</li>
+                    <li>Carbs: ${Math.round(bmr * 0.4 / 4)}g</li>
+                    <li>Fats: ${Math.round(bmr * 0.25 / 9)}g</li>
+                </ul>
+            </div>
+        `;
+    }
+
+    // Workout Engine (Procedural Generation)
+    const workouts = {
+        fullbody: ["Deadlifts: 3x8", "Bench Press: 3x10", "Overhead Press: 3x12", "Pull-ups: 3xMax"],
+        cardio: ["Sprints: 10x100m", "Burpees: 4x20", "Mountain Climbers: 4x50", "Jump Rope: 5 mins"],
+        flex: ["Sun Salutation: 5 rounds", "Pigeon Pose: 2m/side", "Deep Squat Hold: 2m", "Cat-Cow: 20 reps"]
+    };
+
+    function generateWorkout() {
+        const focus = document.getElementById('focus-area').value;
+        const list = workouts[focus];
+        let html = '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">';
+        list.forEach(ex => {
+            html += `<div style="padding: 1rem; border-left: 4px solid var(--accent); background: #f1f5f9; font-weight: 500;">${ex}</div>`;
+        });
+        html += '</div>';
+        document.getElementById('workout-box').innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
